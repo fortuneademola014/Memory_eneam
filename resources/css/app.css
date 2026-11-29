@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap');
+@import "./vendor/adminlte.css" layer(base);
 @import "tailwindcss";
 @source "../views";
 
@@ -34,3 +35,102 @@ html,body{background:var(--color-paper);color:var(--color-ink);font-family:var(-
 .tabular{font-variant-numeric:tabular-nums}
 *:focus-visible{outline:2px solid var(--color-gold);outline-offset:2px;border-radius:6px}
 [x-cloak]{display:none!important}
+
+:root{color-scheme:light}
+:root{
+  --study-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220' fill='none' stroke='%231F4E79' stroke-opacity='.11' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 31c10-4 20-4 30 1v25c-10-5-20-5-30-1V31Zm30 1c10-5 20-5 30-1v25c-10-4-20-4-30 1V32ZM24 38l4 1m-4 6 4 1m44-7-4 1m4 6-4 1'/%3E%3Cpath d='m148 23 7 3-17 42-7 4 1-8 16-41Zm-14 40 6 3M143 28l7 3'/%3E%3Cpath d='M25 133h48v12H25zM34 133v5m9-5v5m9-5v5m9-5v5'/%3E%3Cpath d='m145 128 22-13 22 13-22 13-22-13Zm8 5v11c9 7 19 7 28 0v-11m14-5v16'/%3E%3Cpath d='M119 181h51m-44-8v16m10-16v9m10-9v16m10-16v9m10-9v16'/%3E%3C/svg%3E");
+}
+:root{
+  --study-pattern-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220' fill='none' stroke='%231F4E79' stroke-opacity='.07' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cdefs%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23soft)'%3E%3Cpath d='M20 31c10-4 20-4 30 1v25c-10-5-20-5-30-1V31Zm30 1c10-5 20-5 30-1v25c-10-4-20-4-30 1V32Z'/%3E%3Cpath d='m148 23 7 3-17 42-7 4 1-8 16-41Z'/%3E%3Cpath d='M25 133h48v12H25zM34 133v5m9-5v5m9-5v5m9-5v5'/%3E%3Cpath d='m145 128 22-13 22 13-22 13-22-13Zm8 5v11c9 7 19 7 28 0v-11m14-5v16'/%3E%3C/g%3E%3C/svg%3E");
+}
+[data-theme="dark"]{
+  color-scheme:dark;
+  --study-pattern-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220' fill='none' stroke='%238AB4E6' stroke-opacity='.08' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cdefs%3E%3Cfilter id='soft'%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23soft)'%3E%3Cpath d='M20 31c10-4 20-4 30 1v25c-10-5-20-5-30-1V31Zm30 1c10-5 20-5 30-1v25c-10-4-20-4-30 1V32Z'/%3E%3Cpath d='m148 23 7 3-17 42-7 4 1-8 16-41Z'/%3E%3Cpath d='M25 133h48v12H25zM34 133v5m9-5v5m9-5v5m9-5v5'/%3E%3Cpath d='m145 128 22-13 22 13-22 13-22-13Zm8 5v11c9 7 19 7 28 0v-11m14-5v16'/%3E%3C/g%3E%3C/svg%3E");
+  --study-pattern:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 220' fill='none' stroke='%238AB4E6' stroke-opacity='.13' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 31c10-4 20-4 30 1v25c-10-5-20-5-30-1V31Zm30 1c10-5 20-5 30-1v25c-10-4-20-4-30 1V32ZM24 38l4 1m-4 6 4 1m44-7-4 1m4 6-4 1'/%3E%3Cpath d='m148 23 7 3-17 42-7 4 1-8 16-41Zm-14 40 6 3M143 28l7 3'/%3E%3Cpath d='M25 133h48v12H25zM34 133v5m9-5v5m9-5v5m9-5v5'/%3E%3Cpath d='m145 128 22-13 22 13-22 13-22-13Zm8 5v11c9 7 19 7 28 0v-11m14-5v16'/%3E%3Cpath d='M119 181h51m-44-8v16m10-16v9m10-9v16m10-16v9m10-9v16'/%3E%3C/svg%3E");
+  --color-navy:#8ab4e6;
+  --color-navy-deep:#a9c9ee;
+  --color-navy-soft:#26374b;
+  --color-gold:#e5b455;
+  --color-gold-deep:#f0c978;
+  --color-gold-soft:#3d3425;
+  --color-paper:#111827;
+  --color-surface:#1b2635;
+  --color-ink:#e7edf5;
+  --color-muted:#a6b2c2;
+  --color-line:#354255;
+  --color-line-soft:#2a3749;
+  --color-st-submitted:#60a5fa;
+  --color-st-review:#fbbf24;
+  --color-st-valid:#4ade80;
+  --color-st-rejected:#f87171;
+  --color-st-embargo:#c4b5fd;
+  --bs-body-bg:var(--color-paper);
+  --bs-body-color:var(--color-ink);
+  --bs-border-color:var(--color-line);
+  --bs-emphasis-color:var(--color-ink);
+  --bs-secondary-color:var(--color-muted);
+  --bs-tertiary-bg:var(--color-surface);
+  --bs-secondary-bg:var(--color-line-soft);
+}
+[data-theme="dark"] .bg-navy{background-color:#285580}
+[data-theme="dark"] .hover\:bg-navy-deep:hover{background-color:#356a9a}
+[data-theme="dark"] .bg-gold{background-color:#80570f}
+[data-theme="dark"] .hover\:bg-gold-deep:hover{background-color:#986b19}
+[data-theme="dark"] .bg-st-submitted{background-color:#1d4ed8}
+[data-theme="dark"] .bg-st-review{background-color:#a16207}
+[data-theme="dark"] .bg-st-valid{background-color:#15803d}
+[data-theme="dark"] .bg-st-rejected{background-color:#b91c1c}
+[data-theme="dark"] .bg-st-embargo{background-color:#6d28d9}
+[data-theme="dark"] .text-navy{color:#8ab4e6}
+[data-theme="dark"] .text-gold{color:#e5b455}
+[data-theme="dark"] .text-gold-deep{color:#f0c978}
+.app-wrapper{--lte-sidebar-width:260px}
+.app-wrapper{
+  height:100vh;
+  height:100dvh;
+  min-height:0;
+  overflow:hidden;
+  grid-template-areas:"lte-app-sidebar lte-app-header" "lte-app-sidebar lte-app-main";
+  grid-template-columns:260px minmax(0,1fr);
+  grid-template-rows:4rem minmax(0,1fr);
+  background-image:var(--study-pattern-soft);
+  background-size:220px 220px;
+}
+.app-header{position:sticky;top:0}
+.app-sidebar{
+  min-height:0;
+  max-height:100dvh;
+  overflow-y:auto;
+  --lte-sidebar-color:var(--color-ink);
+  --lte-sidebar-hover-bg:var(--color-paper);
+  --lte-sidebar-hover-color:var(--color-ink);
+  --lte-sidebar-menu-active-bg:var(--color-navy-soft);
+  --lte-sidebar-menu-active-color:var(--color-navy);
+}
+.app-main{
+  min-height:0;
+  background-image:var(--study-pattern-soft);
+  background-size:220px 220px;
+}
+.min-h-screen.bg-paper{
+  background-color:transparent;
+  background-image:var(--study-pattern-soft);
+  background-size:220px 220px;
+}
+:is(.bg-surface,.bg-paper,.bg-white,[class~="bg-surface/95"],.app-header,.app-sidebar){
+  background-image:var(--study-pattern-soft);
+  background-repeat:repeat;
+  background-size:220px 220px;
+}
+@media(max-width:767.98px){
+  .app-wrapper{
+    grid-template-areas:"lte-app-header" "lte-app-main";
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),textarea,select{
+  color:var(--color-ink);
+  background-color:var(--color-surface);
+}
+input::placeholder,textarea::placeholder{color:var(--color-muted);opacity:1}
+::selection{color:var(--color-ink);background:var(--color-gold-soft)}

@@ -2,96 +2,310 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use App\Models\User;
-use App\Models\Filiere;
 use App\Models\AcademicYear;
+use App\Models\Favorite;
+use App\Models\Filiere;
 use App\Models\Memoir;
 use App\Models\MemoirKeyword;
 use App\Models\MemoirNotification;
-use App\Models\Favorite;
 use App\Models\ReadingHistory;
+use App\Models\StudentRegistry;
+use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $filieres = collect(['Finance','Statistique','Management','Économie','Transformation digitale','Comptabilité'])
-            ->map(fn($n) => Filiere::create(['name'=>$n,'slug'=>Str::slug($n)]))->keyBy('name');
+        $filieres = collect([
+            'Gestion des Ressources Humaines',
+            'Gestion Financière et Comptable',
+            'Gestion des Banques et Assurances',
+            'Gestion des Transports et Logistique',
+            'Planification',
+            'Statistique',
+            'Informatique de Gestion',
+        ])->mapWithKeys(function (string $name): array {
+            $filiere = Filiere::updateOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name]
+            );
 
-        $years = collect(['2024–2025','2023–2024','2022–2023','2021–2022'])
-            ->values()->map(fn($l,$i)=>AcademicYear::create(['label'=>$l,'is_current'=>$i===0]))->keyBy('label');
+            return [$name => $filiere];
+        });
+        Filiere::whereNotIn('slug', $filieres->map(fn (Filiere $filiere): string => $filiere->slug)->all())->delete();
 
-        $mkUser = fn($name,$email,$role,$matricule=null,$filiere=null) => User::create([
-            'name'=>$name,'email'=>$email,'role'=>$role,'matricule'=>$matricule,
-            'filiere_id'=>$filiere ? $filieres[$filiere]->id : null,
-            'password'=>Hash::make('password'),
+        $yearLabels = ['2025–2026', '2024–2025', '2023–2024', '2022–2023', '2021–2022'];
+        $years = collect($yearLabels)->mapWithKeys(function (string $label): array {
+            $year = AcademicYear::updateOrCreate(
+                ['label' => $label],
+                ['is_current' => $label === '2025–2026']
+            );
+
+            return [$label => $year];
+        });
+
+        $assignedFilieres = $filieres->keys()->all();
+        shuffle($assignedFilieres);
+
+        $currentStudents = [
+            ['DEGUI', 'Ségolène', '10545625', 'segolenedegui9@gmail.com'],
+            ['GOUDJANOU HONTONKAN', 'PRIMUS Martial', '10006325', 'hontonkangoudjanou@gmail.com'],
+            ['ZOSSOUNGBO', 'Gracia Ariane Maximilia', '11331725', 'zossoungbogracia@gmail.com'],
+            ['SOKOKA', 'Credo', '11656925', 'credokoka@gmail.com'],
+            ['BRISSO B. S.', 'Kalimatou', '11113225', 'brissokalimatou@gmail.com'],
+            ['ASSOSSOU S.B.', 'Parménas', '11178825', 'parmenasa61@gmail.com'],
+            ['KAKPO', 'Honoré', '10989025', 'honorekakpo67@gmail.com'],
+            ['ADONON', 'Eunice', '10308725', 'euniceadonon26@gmail.com'],
+            ['ATTINKANME', 'Deg Eriel Scarlet', '11439925', 'eriel6000@gmail.com'],
+            ['TALABI A. S.', 'Hans', '10445025', 'limossenakpon@gmail.com'],
+            ['HOUNKPE', 'Keryann', '10496025', 'princebradley.hounkpe@gmail.com'],
+            ['ADENLE', 'Rayaan', '11328325', 'adenlerayaan@gmail.com'],
+            ['TINKOU', 'Mahuto Judicaël', '10011525', 'judicaellechandelier@gmail.com'],
+            ['OGOUDARE', 'Abèni Flora', '14742724', 'floraogoudare@gmail.com'],
+            ['MAHUGBE', 'Obèdine S.', '11654125', 'omahugbe@gmail.com'],
+            ['MIGNANWANDE', 'Magnificat', '11074125', 'senamag2007@gmail.com'],
+            ['ANATO', 'Joanel', '11658525', 'joanelanato2006@gmail.com'],
+            ['AMOUSSOU', 'Purgis', '12441524', 'amoussoupurgis11@gmail.com'],
+            ['NACHIROU', 'Rayane', '11697325', 'rayannenenachirou@gmail.com'],
+            ['TCHIBOZO GAGA', 'Christellia', '14743924', 'amancetchibozo@gmail.com'],
+            ['ATCHOKOSSI', 'Freddy', '10268125', 'fatchokossi@gmail.com'],
+            ['ZINSOU', 'Ebenezer', '10324525', 'ebenshama79@gmail.com'],
+            ['GBO A. V.', 'Emmanuella G.', '11722225', 'gboanianouemmanuellagrace@gmail.com'],
+            ['HOUENOU', 'Juliette Deo-Gracias', '11719825', 'houenoujuliette07@gmail.com'],
+            ['SEHOMI', 'Arinesse Belvida', '11409725', 'arinessesehomi@gmail.com'],
+            ['DOSSOU-YOVO', 'Gracia', '10278625', 'dossouyovogracia@gmail.com'],
+            ['SINDEDJI', 'Marie Josée', '11714825', 'sindedjibidossessi2@gmail.com'],
+            ['NOBIME', 'Fradel', '10169225', 'afradel.nobime@gmail.com'],
+            ['FIODEKANHOUN', 'Belmonde', '10584925', 'belmondefio@gmail.com'],
+            ['MIGAN', 'Issa', '10117025', 'miganissa334@gmail.com'],
+            ['AKONDE', 'Daniel', '11147925', 'akondedaniel@gmail.com'],
+            ['SAVOEDO', 'Miracle', '10034525', 'miraclesavoedo@gmail.com'],
+        ];
+
+        ReadingHistory::query()->delete();
+        Favorite::query()->delete();
+        MemoirNotification::query()->delete();
+        MemoirKeyword::query()->delete();
+        Memoir::query()->delete();
+        StudentRegistry::query()->delete();
+        User::query()->delete();
+        DB::table('memoir_sequences')->delete();
+        foreach ([
+            'memoirs/demo-1.pdf',
+            'memoirs/demo-2.pdf',
+            'memoirs/demo-3.pdf',
+            'memoirs/demo-4.pdf',
+            'memoirs/demo-5.pdf',
+            'memoirs/demo-6.pdf',
+            'memoirs/demo-7.pdf',
+            'memoirs/demo-8.pdf',
+        ] as $oldPdf) {
+            Storage::disk('local')->delete($oldPdf);
+        }
+
+        $admin = User::create([
+            'name' => 'Administrateur ENEAM',
+            'email' => 'admin@eneam.bj',
+            'matricule' => null,
+            'role' => 'admin',
+            'password' => Hash::make('password'),
+            'is_active' => true,
         ]);
 
-        $mkUser('Administrateur ENEAM','admin@eneam.bj','admin');
-        $mkUser('Mme Bibliothèque','validateur@eneam.bj','validateur');
-        $enc1 = $mkUser('Pr. Anselme HOUÉTO','houeto@eneam.bj','encadreur');
-        $enc2 = $mkUser('Dr. Chantal KPADONOU','kpadonou@eneam.bj','encadreur');
-        $enc3 = $mkUser('Pr. Serge MENSAH','mensah@eneam.bj','encadreur');
-        $enc4 = $mkUser('Dr. Rachida AGOSSOU','agossou@eneam.bj','encadreur');
+        $librarian = User::create([
+            'name' => 'Bibliothécaire ENEAM',
+            'email' => 'bibliothecaire@eneam.bj',
+            'matricule' => null,
+            'role' => 'bibliothecaire',
+            'password' => Hash::make('password'),
+            'is_active' => true,
+        ]);
 
-        $students = [
-            $mkUser('Akossiwa HOUNKPÈ','hounkpe@eneam.bj','etudiant','ENEAM-2021-0432','Finance'),
-            $mkUser('Romuald ADJOVI','adjovi@eneam.bj','etudiant','ENEAM-2020-1187','Statistique'),
-            $mkUser('Mariam BIO TCHANÉ','biotchane@eneam.bj','etudiant','ENEAM-2022-0091','Management'),
-            $mkUser('Sèna DOSSOU','dossou@eneam.bj','etudiant','ENEAM-2021-0765','Transformation digitale'),
-            $mkUser('Koffi GANDONOU','gandonou@eneam.bj','etudiant','ENEAM-2019-3321','Finance'),
-            $mkUser('Fatoumata SALAMI','salami@eneam.bj','etudiant','ENEAM-2022-0512','Statistique'),
-        ];
+        $currentUsers = [];
+        foreach ($currentStudents as $index => [$nom, $prenoms, $matricule, $email]) {
+            $filiereName = $assignedFilieres[$index % count($assignedFilieres)];
 
-        $data = [
-            ["L'impact de la digitalisation sur la performance des PME au Bénin",0,'Finance','2024–2025',$enc1->id,['digitalisation','PME','performance'],1245,87,'publie',"Ce mémoire analyse l'effet de l'adoption des outils numériques sur la performance financière de 212 PME béninoises entre 2019 et 2024. À partir d'un modèle économétrique en données de panel, nous montrons que la digitalisation améliore significativement la marge nette.",false,false],
-            ['Analyse statistique de la pauvreté monétaire dans le Zou (2015–2024)',1,'Statistique','2023–2024',$enc2->id,['pauvreté','Zou','EHCVM'],982,112,'publie',"À partir des enquêtes EHCVM, ce travail mesure l'évolution de la pauvreté monétaire dans le département du Zou et identifie ses principaux déterminants.",false,false],
-            ["Gouvernance d'entreprise et rentabilité des banques béninoises",4,'Finance','2022–2023',$enc3->id,['gouvernance','banques','rentabilité'],1508,94,'publie',"Étude du lien entre la composition des conseils d'administration et la rentabilité (ROA, ROE) de neuf banques commerciales béninoises.",true,true],
-            ["Le mobile money et l'inclusion financière des femmes rurales",2,'Management','2024–2025',$enc4->id,['mobile money','inclusion financière','genre'],764,78,'publie',"Enquête menée auprès de 340 commerçantes de l'Alibori et du Borgou sur l'usage du mobile money comme porte d'entrée vers l'épargne et le crédit formels.",false,false],
-            ['Optimisation des chaînes logistiques dans le secteur cotonnier',5,'Statistique','2023–2024',$enc1->id,['coton','logistique','recherche opérationnelle'],611,103,'publie',"Modélisation de la collecte du coton-graine entre les zones de production et les usines d'égrenage, avec un modèle de transport à capacité limitée.",false,false],
-            ['Transformation digitale des services publics : cas de la DGI',3,'Transformation digitale','2024–2025',$enc2->id,['digitalisation','e-administration','fiscalité'],1102,81,'valide',"Analyse du programme e-services de la Direction Générale des Impôts et de ses effets sur la conformité fiscale des contribuables.",false,false],
-            ['Gestion des ressources humaines et fidélisation des cadres',2,'Management','2022–2023',$enc3->id,['RH','fidélisation','motivation'],538,72,'publie',"Étude qualitative dans quatre entreprises de Cotonou sur les pratiques RH qui retiennent les cadres intermédiaires.",false,false],
-            ['Prédiction du décrochage scolaire par apprentissage automatique',1,'Statistique','2024–2025',$enc4->id,['IA','éducation','forêts aléatoires'],1377,96,'publie',"Comparaison de modèles de classification (régression logistique, forêts aléatoires, XGBoost) pour anticiper le décrochage au secondaire.",false,false],
-            ["E-gouvernance et confiance des usagers",3,'Transformation digitale','2024–2025',$enc2->id,['digitalisation','gouvernance','e-administration'],0,65,'rejete',"Étude sur la perception des usagers face aux services publics numériques au Bénin.",false,false],
-            ["Analyse de la rentabilité des microfinances au Bénin",0,'Finance','2024–2025',$enc1->id,['microfinance','rentabilité','PME'],0,90,'soumis',"Analyse comparative des performances des institutions de microfinance dans le contexte béninois.",false,false],
-        ];
-
-        foreach ($data as [$title,$authorIdx,$filiere,$year,$supId,$kws,$reads,$pages,$status,$abstract,$restricted,$noDl]) {
-            $m = Memoir::create([
-                'author_id'=>$students[$authorIdx]->id,
-                'supervisor_id'=>$supId,
-                'filiere_id'=>$filieres[$filiere]->id,
-                'academic_year_id'=>$years[$year]->id,
-                'title'=>$title,'abstract'=>$abstract,'pages'=>$pages,'status'=>$status,
-                'reads_count'=>$reads,'submitted_at'=>now()->subDays(rand(10,120)),
-                'validated_at'=>in_array($status,['valide','publie'])?now()->subDays(rand(1,30)):null,
-                'published_at'=>in_array($status,['valide','publie'])?now()->subDays(rand(1,30)):null,
-                'rejection_reason'=>$status==='rejete'?'Page de garde non conforme aux exigences de la bibliothèque.':null,
-                'restricted_access'=>$restricted,'download_disabled'=>$noDl || $restricted,
-                'embargo_until'=>$restricted?now()->addMonths(4)->toDateString():null,
+            StudentRegistry::create([
+                'matricule' => $matricule,
+                'nom' => $nom,
+                'prenoms' => $prenoms,
+                'filiere' => $filiereName,
             ]);
-            foreach ($kws as $kw) MemoirKeyword::create(['memoir_id'=>$m->id,'keyword'=>$kw]);
+
+            $currentUsers[] = User::create([
+                'name' => $prenoms.' '.$nom,
+                'email' => mb_strtolower($email),
+                'matricule' => $matricule,
+                'role' => 'etudiant',
+                'filiere_id' => $filieres[$filiereName]->id,
+                'password' => Hash::make('password'),
+                'is_active' => true,
+            ]);
         }
 
-        $published = Memoir::whereIn('status',['valide','publie'])->get();
-        foreach ($published->take(3) as $m) Favorite::firstOrCreate(['user_id'=>$students[3]->id,'memoir_id'=>$m->id]);
-        foreach ($published->take(4) as $i=>$m) ReadingHistory::create([
-            'user_id'=>$students[3]->id,'memoir_id'=>$m->id,'last_page'=>[12,3,45,8][$i],
-            'total_pages'=>$m->pages,'last_read_at'=>now()->subHours($i*5+1)
-        ]);
-
-        $notifs = [
-            [$students[3]->id,$published[0]->id ?? null,'valide','Votre mémoire a été validé','« Transformation digitale des services publics : cas de la DGI » est désormais publié dans le catalogue.','Voir le mémoire','/memoires/'.($published[0]->id ?? 1),null],
-            [$students[3]->id,null,'rejete','Dépôt à corriger','Le validateur demande des corrections sur « E-gouvernance et confiance des usagers ». Motif : page de garde non conforme.','Voir le motif','/mes-depots',null],
-            [$students[3]->id,$published[0]->id ?? null,'info','Nouveau mémoire dans vos favoris','Pr. Anselme HOUÉTO a publié une version corrigée.','Voir le mémoire','/memoires/'.($published[0]->id ?? 1),null],
-            [$students[3]->id,null,'soumis','Dépôt reçu','Votre mémoire a bien été soumis. Un validateur de la bibliothèque le prendra en charge sous 5 jours ouvrés.','Suivre le dépôt','/mes-depots',now()->subDays(2)],
-            [$students[3]->id,$published[2]->id ?? null,'info',"Fin de l'embargo",'« Gouvernance d’entreprise et rentabilité des banques béninoises » est de nouveau accessible en lecture.','Lire en ligne','/memoires/'.($published[2]->id ?? 1),now()->subDays(2)],
+        $fakePeople = [
+            ['KOUASSI', 'Amandine', '20210001'], ['AGBODJAN', 'Mireille', '20210002'],
+            ['HOUNKPE', 'Brice', '20210003'], ['SOSSOU', 'Landry', '20210004'],
+            ['DOSSOU', 'Clarisse', '20210005'], ['TOSSOU', 'Cédric', '20210006'],
+            ['AHOUANDOGBO', 'Rosine', '20210007'], ['GBAGUIDI', 'Jordan', '20210008'],
+            ['SANTOS', 'Bénédicte', '20210009'], ['TONOUKOUIN', 'Kevin', '20210010'],
+            ['ZANNOU', 'Prisca', '20210011'], ['AKOTENOU', 'Stéphane', '20210012'],
+            ['DANDJINOU', 'Lydie', '20210013'], ['AFFO', 'Marc', '20210014'],
+            ['GOUNOU', 'Nathalie', '20210015'], ['KPELOVI', 'Fabrice', '20210016'],
+            ['HOUSSOU', 'Audrey', '20210017'], ['ADJAHO', 'Marius', '20210018'],
+            ['SEWA', 'Blandine', '20210019'], ['MONTCHO', 'Sébastien', '20210020'],
+            ['TOKPLO', 'Estelle', '20210021'], ['WASSI', 'Jonathan', '20210022'],
+            ['AZON', 'Merveille', '20210023'], ['NOUKPO', 'Cyrille', '20210024'],
+            ['ADOGNIN', 'Mariam', '20210025'], ['DANSOU', 'Térence', '20210026'],
+            ['KANOU', 'Patience', '20210027'], ['SOHOU', 'Arnaud', '20210028'],
         ];
-        foreach ($notifs as [$uid,$mid,$kind,$title,$msg,$al,$au,$read]) {
-            MemoirNotification::create(['user_id'=>$uid,'memoir_id'=>$mid,'kind'=>$kind,'title'=>$title,'message'=>$msg,'action_label'=>$al,'action_url'=>$au,'read_at'=>$read,'created_at'=>now()->subHours(rand(2,120))]);
+
+        $fakeUsers = [];
+        foreach ($fakePeople as $index => [$nom, $prenoms, $matricule]) {
+            $filiereName = $assignedFilieres[$index % count($assignedFilieres)];
+            $email = 'fictif'.str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT).'@eneam.bj';
+
+            StudentRegistry::create([
+                'matricule' => $matricule,
+                'nom' => $nom,
+                'prenoms' => $prenoms,
+                'filiere' => $filiereName,
+            ]);
+
+            $fakeUsers[] = [
+                'user' => User::create([
+                    'name' => $prenoms.' '.$nom,
+                    'email' => $email,
+                    'matricule' => $matricule,
+                    'role' => 'etudiant',
+                    'filiere_id' => $filieres[$filiereName]->id,
+                    'password' => Hash::make('password'),
+                    'is_active' => true,
+                ]),
+                'filiere' => $filiereName,
+            ];
         }
+
+        $memoirTitles = [
+            'Gestion des Ressources Humaines' => [
+                'Amélioration du climat social dans les entreprises publiques',
+                'Impact de la formation professionnelle sur la performance des agents',
+                'Évaluation des pratiques de fidélisation des cadres',
+                'Gestion prévisionnelle des emplois et des compétences',
+            ],
+            'Gestion Financière et Comptable' => [
+                'Analyse de la rentabilité des PME béninoises',
+                'Amélioration du contrôle de gestion dans les collectivités',
+                'Étude de la performance financière des institutions locales',
+                'Fiabilité des états financiers dans le secteur bancaire',
+            ],
+            'Gestion des Banques et Assurances' => [
+                'Évaluation du risque de crédit dans les banques commerciales',
+                'Digitalisation des services bancaires et satisfaction clients',
+                'Gestion du risque assurantiel au sein des compagnies locales',
+                'Impact des technologies financières sur les services bancaires',
+            ],
+            'Gestion des Transports et Logistique' => [
+                'Optimisation de la chaîne logistique du secteur agricole',
+                'Organisation du transport urbain dans les grandes villes',
+                'Gestion des stocks dans les entreprises de distribution',
+                'Évaluation des plateformes de transport multimodal',
+            ],
+            'Planification' => [
+                'Planification territoriale et développement local',
+                'Évaluation des programmes publics de développement',
+                'Analyse des indicateurs de suivi des projets communautaires',
+                'Méthodes de priorisation des investissements publics',
+            ],
+            'Statistique' => [
+                'Analyse statistique des indicateurs socio-économiques',
+                'Prédiction de la demande locale par modèles statistiques',
+                'Évaluation des enquêtes sur les conditions de vie',
+                'Modélisation des fluctuations économiques régionales',
+            ],
+            'Informatique de Gestion' => [
+                'Conception d’une plateforme de gestion académique',
+                'Sécurisation des données dans les systèmes d’information',
+                'Automatisation des processus administratifs publics',
+                'Architecture numérique pour la gestion des mémoires',
+            ],
+        ];
+
+        $supervisors = [
+            'Pr. Éric AKOWANOU',
+            'Dr. Christine HOUNTON',
+            'Pr. Sètondji ADANHOUNME',
+            'Dr. Nadège MONTCHO',
+        ];
+        $keywordsByFiliere = [
+            'Gestion des Ressources Humaines' => ['RH', 'management', 'performance'],
+            'Gestion Financière et Comptable' => ['finance', 'comptabilité', 'performance'],
+            'Gestion des Banques et Assurances' => ['banques', 'assurance', 'risque'],
+            'Gestion des Transports et Logistique' => ['logistique', 'transport', 'optimisation'],
+            'Planification' => ['planification', 'développement', 'projets'],
+            'Statistique' => ['statistique', 'données', 'modélisation'],
+            'Informatique de Gestion' => ['informatique', 'digitalisation', 'sécurité'],
+        ];
+
+        $previousYears = ['2024–2025', '2023–2024', '2022–2023', '2021–2022'];
+        foreach ($fakeUsers as $fakeIndex => $fake) {
+            $yearIndex = $fakeIndex % count($previousYears);
+            $yearLabel = $previousYears[$yearIndex];
+            $filiereName = $fake['filiere'];
+            $titleIndex = (($yearIndex + intdiv($fakeIndex, 4)) % 4);
+            $title = $memoirTitles[$filiereName][$titleIndex];
+
+            $memoir = Memoir::create([
+                'reference' => sprintf('MEM-%d-%05d', 2025 - $yearIndex, $fakeIndex + 1),
+                'author_id' => $fake['user']->id,
+                'depositor_id' => $fake['user']->id,
+                'filiere_id' => $filieres[$filiereName]->id,
+                'academic_year_id' => $years[$yearLabel]->id,
+                'title' => $title,
+                'abstract' => 'Ce mémoire de démonstration a été créé pour illustrer une publication en '.$filiereName.'. Il présente une analyse académique structurée, une problématique explicite et des recommandations adaptées au contexte béninois.',
+                'supervisor_name' => $supervisors[($fakeIndex + $yearIndex) % count($supervisors)],
+                'pages' => 65 + (($fakeIndex * 7 + $yearIndex * 11) % 55),
+                'status' => 'valide',
+                'submitted_at' => now()->subMonths(($yearIndex + 1) * 3),
+                'validated_at' => now()->subMonths($yearIndex + 1),
+                'published_at' => now()->subMonths($yearIndex),
+                'status_changed_by' => $librarian->id,
+                'status_changed_at' => now()->subMonths($yearIndex),
+                'reads_count' => 35 + (($fakeIndex + 1) * (17 + $yearIndex * 9)),
+                'download_disabled' => false,
+            ]);
+
+            foreach ($keywordsByFiliere[$filiereName] as $keyword) {
+                $memoir->keywords()->create(['keyword' => $keyword]);
+            }
+
+            $pdfPath = 'memoirs/fictif-'.$memoir->id.'.pdf';
+            Storage::disk('local')->put(
+                $pdfPath,
+                Pdf::loadView('memoirs.sample-pdf', compact('memoir'))->output()
+            );
+            $memoir->update(['pdf_path' => $pdfPath]);
+        }
+
+        foreach ($fakeUsers as $index => $fake) {
+            if ($index % 4 === 0) {
+                $memoir = Memoir::published()->skip($index)->first();
+                if ($memoir) {
+                    Favorite::firstOrCreate([
+                        'user_id' => $fake['user']->id,
+                        'memoir_id' => $memoir->id,
+                    ]);
+                }
+            }
+        }
+
+        $admin->forceFill(['is_active' => true])->save();
+        $librarian->forceFill(['is_active' => true])->save();
     }
 }

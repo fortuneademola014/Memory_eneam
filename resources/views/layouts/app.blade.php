@@ -3,7 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>@yield('title', 'MémoBiblio – ENEAM')</title>
+  <meta name="color-scheme" content="light dark">
+  <title>@yield('title', 'Memory ENEAM')</title>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      let theme;
+
+      try {
+        theme = localStorage.getItem('memo-biblio-theme');
+      } catch (error) {
+        console.warn('La préférence de thème ne peut pas être lue.', error);
+      }
+
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      root.dataset.theme = theme;
+      root.dataset.bsTheme = theme;
+      root.style.colorScheme = theme;
+    })();
+  </script>
   @vite(['resources/css/app.css','resources/js/app.js'])
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>

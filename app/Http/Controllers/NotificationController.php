@@ -15,8 +15,16 @@ class NotificationController extends Controller
         if ($tab === 'non-lues') $q->whereNull('read_at');
         if ($tab === 'validations') $q->where('kind','valide');
         if ($tab === 'rejets') $q->where('kind','rejete');
-        $notifications = $q->get();
+        $notifications = $q->paginate(20)->withQueryString();
         return view('notifications.index', compact('notifications','tab'));
+    }
+
+    public function markRead(MemoirNotification $notification)
+    {
+        abort_unless($notification->user_id === Auth::id(), 404);
+        $notification->update(['read_at' => $notification->read_at ?? now()]);
+
+        return back()->with('toast', 'Notification marquée comme lue.');
     }
 
     public function markAllRead()

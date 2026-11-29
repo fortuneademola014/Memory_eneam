@@ -1,16 +1,16 @@
 @props(['status'])
 @php
   $map = [
-    'soumis'=>['Soumis','#1D4ED8','#2563EB14'],
-    'verification'=>['En vérification','#B45309','#D977061A'],
-    'valide'=>['Validé','#15803D','#16A34A17'],
-    'publie'=>['Publié','#15803D','#16A34A17'],
-    'rejete'=>['Rejeté','#B91C1C','#DC262614'],
-    'embargo'=>['Embargo','#6D28D9','#7C3AED14'],
-    'restreint'=>['Accès restreint','#6D28D9','#7C3AED14'],
+    'soumis'=>['Soumis','text-st-submitted','bg-st-submitted/10'],
+    'en_verification'=>['En vérification','text-st-review','bg-st-review/10'],
+    'valide'=>['Validé','text-st-valid','bg-st-valid/10'],
+    'publie'=>['Publié','text-st-valid','bg-st-valid/10'],
+    'rejete'=>['Rejeté','text-st-rejected','bg-st-rejected/10'],
+    'embargo'=>['Embargo','text-st-embargo','bg-st-embargo/10'],
+    'restreint'=>['Accès restreint','text-st-embargo','bg-st-embargo/10'],
   ];
-  [$label,$fg,$bg] = $map[$status] ?? [ucfirst($status),'#4B5563','#6B72801A'];
+  [$label,$color,$background] = $map[$status] ?? [ucfirst($status),'text-muted','bg-line-soft'];
 @endphp
-<span {{ $attributes->merge(['class'=>'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium']) }} style="color:{{ $fg }};background:{{ $bg }}">
-  <span class="size-1.5 rounded-full" style="background:{{ $fg }}"></span>{{ $label }}
+<span {{ $attributes->merge(['class'=>"inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium {$color} {$background}"]) }}>
+  <span class="size-1.5 rounded-full {{ $color }}"></span>{{ $label }}
 </span>
